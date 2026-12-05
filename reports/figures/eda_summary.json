@@ -1,0 +1,11 @@
+{
+  "row_count": 18260,
+  "date_start": "2013-01-01",
+  "date_end": "2017-12-31",
+  "missing_values": 0,
+  "mean_daily_sales": 43.11,
+  "median_daily_sales": 41.0,
+  "min_daily_sales": 3.0,
+  "max_daily_sales": 137.0,
+  "std_daily_sales": 22.73
+}
