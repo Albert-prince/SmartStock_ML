@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Demand Forecast · SmartStock{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Demand Forecast &amp; Restock Advice</h1>
+        <p class="text-muted mb-0">Next 7-day demand predictions and recommended restock quantities (includes 20% safety buffer).</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{{ url_for('forecast.predict_what_if') }}">What-If Predictor</a>
+        <a class="btn btn-outline-dark" href="{{ url_for('forecast.model_performance') }}">Model Performance</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white"><strong>Stock vs. Predicted 7-Day Demand</strong></div>
+    <div class="card-body">
+        <canvas id="overviewChart" height="90"></canvas>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>Current Stock</th>
+                    <th>Predicted 7-Day Demand</th>
+                    <th>Days Until Stockout</th>
+                    <th>Recommended Restock</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in predictions %}
+                <tr>
+                    <td>
+                        <a class="fw-semibold text-decoration-none" href="{{ url_for('forecast.product_detail', product_id=item.product_id) }}">{{ item.product.name }}</a>
+                        <div class="small text-muted">{{ item.product.sku }}</div>
+                    </td>
+                    <td>{{ item.current_stock }}</td>
+                    <td>
+                        {{ item.predicted_demand }}
+                        {% if item.used_fallback %}<span class="badge text-bg-secondary ms-1">estimate</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if item.days_until_stockout is not none %}
+                            ~{{ item.days_until_stockout }} days
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ item.recommended_restock }}</strong></td>
+                    <td>
+                        {% if item.status == 'urgent' %}
+                            <span class="badge text-bg-danger">Urgent</span>
+                        {% elif item.status == 'soon' %}
+                            <span class="badge text-bg-warning">Soon</span>
+                        {% else %}
+                            <span class="badge text-bg-success">OK</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if current_user.is_admin and item.recommended_restock > 0 %}
+                            <form method="post" action="{{ url_for('forecast.restock', product_id=item.product_id) }}" class="d-inline">
+                                <input type="hidden" name="quantity" value="{{ item.recommended_restock }}">
+                                <button type="submit" class="btn btn-sm btn-primary">Restock +{{ item.recommended_restock }}</button>
+                            </form>
+                        {% else %}
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('forecast.product_detail', product_id=item.product_id) }}">Details</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No products found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const labels = {{ predictions | map(attribute='product') | map(attribute='name') | list | tojson }};
+    const stockData = {{ predictions | map(attribute='current_stock') | list | tojson }};
+    const demandData = {{ predictions | map(attribute='predicted_demand') | list | tojson }};
+    const ctx = document.getElementById('overviewChart');
+    if (ctx && labels.length > 0 && typeof Chart !== 'undefined') {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Current Stock', data: stockData, backgroundColor: 'rgba(37, 99, 235, 0.7)' },
+                    { label: 'Predicted 7-Day Demand', data: demandData, backgroundColor: 'rgba(234, 88, 12, 0.75)' }
+                ]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+    }
+})();
+</script>
+{% endblock %}
