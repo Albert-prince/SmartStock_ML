@@ -34,6 +34,9 @@ Team members can rotate code-review and testing responsibilities.
 | SS-08 | As an owner, I can see low-stock alerts and revenue totals. | High | Complete |
 | SS-09 | As an owner, I can export reports to Excel or PDF. | Medium | Planned |
 | SS-10 | As a cashier, I can scan product barcodes. | Low | Planned |
+| SS-11 | As an owner, I can see predicted demand for next week. | High | Complete |
+| SS-12 | As an owner, I get a recommended restock quantity and can apply it in one click. | High | Complete |
+| SS-13 | As an owner, I can test what-if daily sales scenarios and inspect model accuracy. | Medium | Complete |
 
 ## SOLID and design evidence
 

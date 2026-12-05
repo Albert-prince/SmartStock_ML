@@ -11,6 +11,7 @@ SmartStock is a Flask web application for small businesses to manage products, s
 - Sales checkout with automatic stock deduction
 - Printable receipt page
 - Sales history and dashboard metrics
+- ML 7-day demand forecasting, restock recommendations, what-if predictor, and model metrics
 - Unit and integration tests with Pytest
 - GitHub Actions CI workflow
 - Modular Flask blueprints, service layer, and repository-style data access
@@ -49,6 +50,9 @@ After activating the virtual environment:
 ```powershell
 $env:FLASK_APP="run.py"
 flask seed-demo
+flask seed-sales-history
+flask train-stock-model
+flask ml-eda
 ```
 
 Demo login:
