@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: smartstock-ml
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && flask --app run train-stock-model && flask --app run seed-demo && flask --app run seed-sales-history
+    startCommand: gunicorn run:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
