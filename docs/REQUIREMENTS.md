@@ -47,6 +47,13 @@ Small businesses often record stock and sales manually. This can cause incorrect
 
 - The dashboard shall display product count, units in stock, daily sales, total revenue, recent sales, and low-stock alerts.
 
+### ML Demand Prediction & Restocking
+
+- **Problem statement:** Small shops often guess when to restock. Guessing too low causes stock-outs on best-selling items—losing every sale until the next delivery—while guessing too high ties up working capital in slow-moving stock.
+- **Target users & impact:** Business owners and inventory managers receive a 7-day unit demand forecast, estimated days until stockout, and a recommended restock quantity (`max(0, ceil(1.2 * predicted_demand - current_stock))`) before shelves empty.
+- **Cold-start handling:** Products with fewer than 14 days of sales history fall back to an average-daily-sales estimate or their reorder level, clearly labeled as an estimate.
+- **Interactive ML views:** Authenticated users shall view per-product forecasts, a what-if demand predictor form, model validation metrics, and trigger one-click restocks.
+
 ## 4. Non-functional requirements
 
 - **Usability:** Core actions should be reachable from a consistent navigation bar.
